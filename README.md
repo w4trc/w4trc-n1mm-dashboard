@@ -34,7 +34,7 @@ N1MM+ logger  ──UDP 12060──▶  agent (Node.js)  ──HTTPS──▶  C
 
 ## Electron desktop app
 
-A compact native window (420 × 780 px) designed to sit alongside N1MM+ at the operating position. It polls the Worker's `/api/stats` endpoint every 10 seconds and displays:
+A compact native window (420 × 780 px) designed to sit alongside N1MM+ at the operating position. It polls the Worker's `/api/stats` endpoint every 60 seconds and displays:
 
 - Live QSO count, score, and rate (last hour / last 10 min)
 - By-band and by-mode breakdown
@@ -69,7 +69,7 @@ Built artifacts land in `electron-app/dist/`.
 
 ### Configuration
 
-The app points at the live Worker URL hardcoded in `renderer/index.html`. Update the `STATS_URL` constant at the top of that file if you deploy your own Worker under a different hostname.
+The app points at the live Worker URL (`https://contest.w4trc.org/api/stats`) hardcoded in `renderer/index.html`. Update the `API_URL` constant in that file if you deploy your own Worker under a different hostname.
 
 ---
 
@@ -91,10 +91,10 @@ npx wrangler d1 create fieldday
 
 Copy the `database_id` from the output into `wrangler.toml`.
 
-Apply the schema:
+Apply the schema. Without `--remote`, Wrangler only changes a local test copy:
 
 ```bash
-npx wrangler d1 execute fieldday --file=schema.sql
+npx wrangler d1 execute fieldday --remote --file=schema.sql
 ```
 
 Set the shared ingest secret:
@@ -146,17 +146,17 @@ npx wrangler deploy
 
 ## Resetting the database
 
-To clear all QSOs between events:
+To clear all QSOs between events. This permanently deletes the live contacts, so export anything you want to keep first:
 
 ```bash
 cd worker
-npx wrangler d1 execute fieldday --command="DELETE FROM qsos; DELETE FROM meta;"
+npx wrangler d1 execute fieldday --remote --command="DELETE FROM qsos; DELETE FROM meta;"
 ```
 
 ## File layout
 
 ```
-contest.w4trc.org/
+w4trc-n1mm-dashboard/
 ├── agent/
 │   ├── agent.js          # UDP listener, queue manager, HTTPS sender
 │   ├── package.json
